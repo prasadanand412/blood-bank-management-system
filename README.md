@@ -23,3 +23,15 @@ This platform allows administrators and staff to efficiently manage blood invent
 - `frontend/` - The React/Vite frontend application.
 
 Please refer to `setup_guide.md` for running the project locally.
+
+## Backend integration tests
+
+Set `BLOODBANK_TEST_DATABASE_URL` to the connection URL of a disposable PostgreSQL database, such as `postgresql://integration:integration@localhost:5432/bloodbank_test`. The database role needs permission to create schemas. Each case loads the project's SQL and seed data into a fresh schema and drops that schema afterward.
+
+From the repository root:
+
+    cd backend
+    python -m pip install -r requirements-test.txt
+    python -m pytest tests -q
+
+GitHub Actions runs the same suite against PostgreSQL 16 on pushes and pull requests.
