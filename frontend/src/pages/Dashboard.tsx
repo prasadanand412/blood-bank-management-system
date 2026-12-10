@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react"
 import axios from "axios"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Select } from "@/components/ui/select"
 import { Users, Droplet, Activity, AlertTriangle } from "lucide-react"
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts"
+import DotStockChart from "@/components/DotStockChart"
 
 const initialData = [
   { name: "A+", amount: 120, volume: 54000 },
@@ -38,12 +37,21 @@ export default function Dashboard() {
         setStats(statsRes.data)
         
         const stockRes = await axios.get("http://127.0.0.1:8000/api/v1/inventory/stock")
-        const formattedStock = stockRes.data.map((item: any) => ({
-          name: item.blood_group,
-          amount: item.total_units,
-          volume: item.total_ml
-        }))
-        setChartData(formattedStock.length > 0 ? formattedStock : initialData)
+        const byGroup = new Map<string, { amount: number; volume: number }>(
+          stockRes.data.map((item: any) => [
+            item.blood_group,
+            { amount: item.total_units, volume: item.total_ml },
+          ])
+        )
+        // The stock view only returns groups with available units; zero-fill
+        // the rest so the chart always shows every blood group.
+        setChartData(
+          initialData.map((d) => ({
+            name: d.name,
+            amount: byGroup.get(d.name)?.amount ?? 0,
+            volume: byGroup.get(d.name)?.volume ?? 0,
+          }))
+        )
         
         const requestsRes = await axios.get("http://127.0.0.1:8000/api/v1/dashboard/recent-requests")
         setRecentRequests(requestsRes.data)
@@ -115,10 +123,10 @@ export default function Dashboard() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Expiring Soon</CardTitle>
-            <AlertTriangle className="h-4 w-4 text-amber-500" />
+            <AlertTriangle className="h-4 w-4 text-[#8a6d2f]" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-amber-600">{stats.expiring_soon}</div>
+            <div className="text-2xl font-bold text-[#7a5f22]">{stats.expiring_soon}</div>
             <p className="text-xs text-muted-foreground">Units expiring in next 7 days</p>
           </CardContent>
         </Card>
@@ -150,51 +158,28 @@ export default function Dashboard() {
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <div>
               <CardTitle>Blood Inventory Status</CardTitle>
-              <CardDescription>Available stock grouped by blood type.</CardDescription>
+              <CardDescription>Bar height shows available stock by blood group; values are labelled.</CardDescription>
             </div>
-            <select 
-              className="flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-              value={chartMetric} 
-              onChange={(e) => setChartMetric(e.target.value as "units" | "ml")}
-            >
-              <option value="units">In Units</option>
-              <option value="ml">In mL</option>
-            </select>
+            <div className="flex flex-none rounded-sm border border-input bg-secondary p-0.5" role="group" aria-label="Chart metric">
+              {(["units", "ml"] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={chartMetric === m}
+                  onClick={() => setChartMetric(m)}
+                  className={`h-7 whitespace-nowrap rounded-sm px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ${
+                    chartMetric === m
+                      ? "border border-border bg-card text-foreground"
+                      : "border border-transparent text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {m === "units" ? "In Units" : "In mL"}
+                </button>
+              ))}
+            </div>
           </CardHeader>
-          <CardContent className="pl-2">
-            <div className="h-[300px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-                  <XAxis 
-                    dataKey="name" 
-                    stroke="hsl(var(--muted-foreground))" 
-                    fontSize={12} 
-                    tickLine={false} 
-                    axisLine={false} 
-                  />
-                  <YAxis 
-                    stroke="hsl(var(--muted-foreground))" 
-                    fontSize={12} 
-                    tickLine={false} 
-                    axisLine={false} 
-                    tickFormatter={(value) => `${value}`} 
-                  />
-                  <Tooltip 
-                    cursor={{ fill: 'hsl(var(--muted))' }}
-                    contentStyle={{ borderRadius: '8px', border: '1px solid hsl(var(--border))', backgroundColor: 'hsl(var(--background))' }}
-                    formatter={(value: any, name: any, props: any) => {
-                      if (chartMetric === "units") {
-                        return [`${value} units (${props.payload.volume.toLocaleString()} mL)`, "Available"];
-                      } else {
-                        return [`${value.toLocaleString()} mL (${props.payload.amount} units)`, "Available"];
-                      }
-                    }}
-                  />
-                  <Bar dataKey={chartMetric === "units" ? "amount" : "volume"} fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+          <CardContent>
+            <DotStockChart data={chartData} metric={chartMetric} />
           </CardContent>
         </Card>
 
@@ -207,7 +192,7 @@ export default function Dashboard() {
             <div className="space-y-8">
               {recentRequests.length > 0 ? recentRequests.map((req, i) => (
                 <div key={i} className="flex items-center">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-destructive/10 text-destructive font-bold">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-sm bg-secondary text-destructive font-semibold">
                     {req.blood}
                   </div>
                   <div className="ml-4 space-y-1">

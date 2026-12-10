@@ -37,9 +37,9 @@ export default function DashboardLayout() {
   ]
 
   return (
-    <div className="flex min-h-screen w-full bg-muted/40">
+    <div className="flex min-h-screen w-full bg-background">
       {/* Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-10 hidden w-64 flex-col border-r bg-background sm:flex">
+      <aside className="fixed inset-y-0 left-0 z-10 hidden w-64 flex-col border-r bg-card sm:flex">
         <div className="flex h-14 items-center border-b px-6 lg:h-[60px]">
           <Link to="/" className="flex items-center gap-2 font-semibold text-primary">
             <Activity className="h-6 w-6" />
@@ -54,7 +54,7 @@ export default function DashboardLayout() {
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-all ${
+                  className={`flex items-center gap-3 rounded-sm px-3 py-2 ${
                     isActive 
                       ? "bg-primary text-primary-foreground" 
                       : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -70,7 +70,7 @@ export default function DashboardLayout() {
         <div className="mt-auto p-4 border-t">
           <Link
             to="/"
-            className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-all hover:bg-destructive/10 hover:text-destructive"
+            className="flex items-center gap-3 rounded-sm px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
           >
             <LogOut className="h-4 w-4" />
             Sign out
@@ -97,14 +97,14 @@ export default function DashboardLayout() {
                 </button>
                 
                 {isNotificationsOpen && (
-                  <div className="absolute right-0 mt-2 w-80 rounded-md border bg-background p-4 shadow-lg flex flex-col gap-3 z-50 animate-in slide-in-from-top-2">
+                  <div className="absolute right-0 mt-2 w-80 rounded-sm border bg-background p-4 flex flex-col gap-3 z-50">
                     <h4 className="font-semibold text-sm border-b pb-2">Notifications</h4>
                     {alertCount === 0 ? (
                       <p className="text-sm text-muted-foreground py-4 text-center">No new notifications</p>
                     ) : (
                       <div className="flex flex-col gap-2">
                         {stats?.pending_requests > 0 && (
-                          <div className="flex items-start gap-3 rounded-lg border p-3 bg-muted/20">
+                          <div className="flex items-start gap-3 rounded-sm border p-3 bg-muted/20">
                             <Activity className="h-5 w-5 text-primary mt-0.5" />
                             <div className="flex flex-col">
                               <span className="text-sm font-medium">Pending Requests</span>
@@ -113,10 +113,10 @@ export default function DashboardLayout() {
                           </div>
                         )}
                         {stats?.expiring_soon > 0 && (
-                          <div className="flex items-start gap-3 rounded-lg border p-3 bg-amber-500/10 border-amber-500/20">
-                            <AlertTriangle className="h-5 w-5 text-amber-500 mt-0.5" />
+                          <div className="flex items-start gap-3 rounded-sm border p-3 bg-[#f7efdb] border-[#e3d3ac]">
+                            <AlertTriangle className="h-5 w-5 text-[#8a6d2f] mt-0.5" />
                             <div className="flex flex-col">
-                              <span className="text-sm font-medium text-amber-600">Expiring Soon</span>
+                              <span className="text-sm font-medium text-[#7a5f22]">Expiring Soon</span>
                               <span className="text-xs text-muted-foreground">You have {stats.expiring_soon} unit(s) expiring within 7 days.</span>
                             </div>
                           </div>
@@ -127,7 +127,7 @@ export default function DashboardLayout() {
                 )}
               </div>
               <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">
+                <div className="h-8 w-8 rounded-sm bg-secondary flex items-center justify-center text-primary font-semibold text-sm">
                   AD
                 </div>
                 <div className="hidden md:block text-sm">

@@ -18,14 +18,14 @@ export function Modal({ isOpen, onClose, title, description, children, className
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       {/* Overlay */}
       <div 
-        className="fixed inset-0 bg-background/80 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-black/40"
         onClick={onClose}
       />
       
       {/* Modal Content */}
       <div 
         className={cn(
-          "relative z-50 w-full max-w-lg scale-100 gap-4 border bg-background p-6 shadow-lg sm:rounded-lg duration-200 animate-in fade-in-90 zoom-in-95 max-h-[90vh] overflow-y-auto",
+          "relative z-50 w-full max-w-lg gap-4 border bg-background p-6 max-h-[90vh] overflow-y-auto",
           className
         )}
       >
