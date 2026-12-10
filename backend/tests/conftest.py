@@ -24,7 +24,7 @@ def database_url():
     url = make_url(value)
     if url.get_backend_name() != "postgresql":
         pytest.fail("The integration suite requires PostgreSQL.")
-    return url
+    return url.set(drivername="postgresql+psycopg2")
 
 
 @pytest.fixture
