@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Modal } from "@/components/ui/modal"
 import { Select } from "@/components/ui/select"
 import { Search, Edit } from "lucide-react"
+import { API_V1_BASE } from "../lib/api"
 
 export default function Inventory() {
   const [searchTerm, setSearchTerm] = useState("")
@@ -22,7 +23,7 @@ export default function Inventory() {
 
   const fetchUnits = async () => {
     try {
-      const response = await axios.get("http://127.0.0.1:8000/api/v1/inventory/units")
+      const response = await axios.get(`${API_V1_BASE}/inventory/units`)
       const formatted = response.data.map((u: any) => ({
         id: u.id,
         unitNumber: u.unit_number,
@@ -79,7 +80,7 @@ export default function Inventory() {
     if (!selectedUnit) return
 
     try {
-      await axios.patch(`http://127.0.0.1:8000/api/v1/inventory/units/${selectedUnit.id}`, { status: newStatus })
+      await axios.patch(`${API_V1_BASE}/inventory/units/${selectedUnit.id}`, { status: newStatus })
       await fetchUnits()
       setIsUpdateModalOpen(false)
       setSelectedUnit(null)

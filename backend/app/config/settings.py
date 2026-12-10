@@ -12,11 +12,20 @@ class Settings(BaseSettings):
     POSTGRES_DB: str = os.getenv("POSTGRES_DB", "bloodbank")
     POSTGRES_PORT: str = os.getenv("POSTGRES_PORT", "5432")
     
+    # Full connection string override (e.g. Supabase pooler URL in production)
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "")
+    POSTGRES_SSLMODE: str = os.getenv("POSTGRES_SSLMODE", "")
+
     @property
     def SQLALCHEMY_DATABASE_URI(self) -> str:
+        if self.DATABASE_URL:
+            return self.DATABASE_URL
         import urllib.parse
         encoded_pwd = urllib.parse.quote_plus(self.POSTGRES_PASSWORD)
-        return f"postgresql://{self.POSTGRES_USER}:{encoded_pwd}@{self.POSTGRES_SERVER}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
+        uri = f"postgresql://{self.POSTGRES_USER}:{encoded_pwd}@{self.POSTGRES_SERVER}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
+        if self.POSTGRES_SSLMODE:
+            uri += f"?sslmode={self.POSTGRES_SSLMODE}"
+        return uri
     
     # Security
     SECRET_KEY: str = os.getenv("SECRET_KEY", "your-super-secret-key-change-in-production")

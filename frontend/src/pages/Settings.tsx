@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Moon, Sun, Download, Save, Bell, ShieldAlert, Clock } from "lucide-react"
 import axios from "axios"
+import { API_V1_BASE } from "../lib/api"
 
 export default function Settings() {
   const [darkMode, setDarkMode] = useState(false)
@@ -55,7 +56,7 @@ export default function Settings() {
   // Handle CSV Export
   const exportInventory = async () => {
     try {
-      const response = await axios.get("http://127.0.0.1:8000/api/v1/inventory/units")
+      const response = await axios.get(`${API_V1_BASE}/inventory/units`)
       const units = response.data
       
       if (units.length === 0) {

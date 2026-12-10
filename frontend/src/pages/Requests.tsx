@@ -8,6 +8,7 @@ import { Modal } from "@/components/ui/modal"
 import { Select } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { PlusCircle, Search } from "lucide-react"
+import { API_V1_BASE } from "../lib/api"
 
 export default function Requests() {
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -23,7 +24,7 @@ export default function Requests() {
 
   const fetchRequests = async () => {
     try {
-      const response = await axios.get("http://127.0.0.1:8000/api/v1/requests")
+      const response = await axios.get(`${API_V1_BASE}/requests`)
       setRequests(response.data)
     } catch (error) {
       console.error("Error fetching requests:", error)
@@ -49,7 +50,7 @@ export default function Requests() {
     setIsSubmitting(true)
     
     try {
-      await axios.post("http://127.0.0.1:8000/api/v1/requests", formData)
+      await axios.post(`${API_V1_BASE}/requests`, formData)
       await fetchRequests()
       setIsSubmitting(false)
       setIsModalOpen(false)
@@ -92,7 +93,7 @@ export default function Requests() {
 
   const handleAction = async (id: number, newStatus: string) => {
     try {
-      await axios.patch(`http://127.0.0.1:8000/api/v1/requests/${id}/status`, { status: newStatus })
+      await axios.patch(`${API_V1_BASE}/requests/${id}/status`, { status: newStatus })
       await fetchRequests()
       if (newStatus === 'Approved') showNotification("Request successfully approved and units allocated!", "success")
     } catch (error: any) {

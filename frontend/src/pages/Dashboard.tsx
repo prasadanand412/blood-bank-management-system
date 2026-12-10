@@ -3,6 +3,7 @@ import axios from "axios"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Users, Droplet, Activity, AlertTriangle } from "lucide-react"
 import DotStockChart from "@/components/DotStockChart"
+import { API_V1_BASE } from "../lib/api"
 
 const initialData = [
   { name: "A+", amount: 120, volume: 54000 },
@@ -33,10 +34,10 @@ export default function Dashboard() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const statsRes = await axios.get("http://127.0.0.1:8000/api/v1/dashboard/stats")
+        const statsRes = await axios.get(`${API_V1_BASE}/dashboard/stats`)
         setStats(statsRes.data)
         
-        const stockRes = await axios.get("http://127.0.0.1:8000/api/v1/inventory/stock")
+        const stockRes = await axios.get(`${API_V1_BASE}/inventory/stock`)
         const byGroup = new Map<string, { amount: number; volume: number }>(
           stockRes.data.map((item: any) => [
             item.blood_group,
@@ -53,7 +54,7 @@ export default function Dashboard() {
           }))
         )
         
-        const requestsRes = await axios.get("http://127.0.0.1:8000/api/v1/dashboard/recent-requests")
+        const requestsRes = await axios.get(`${API_V1_BASE}/dashboard/recent-requests`)
         setRecentRequests(requestsRes.data)
       } catch (error) {
         console.error("Error fetching dashboard data:", error)

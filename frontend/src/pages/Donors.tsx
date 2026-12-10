@@ -8,6 +8,7 @@ import { Modal } from "@/components/ui/modal"
 import { Select } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { PlusCircle, Search } from "lucide-react"
+import { API_V1_BASE } from "../lib/api"
 
 export default function Donors() {
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -25,7 +26,7 @@ export default function Donors() {
 
   const fetchDonors = async () => {
     try {
-      const response = await axios.get("http://127.0.0.1:8000/api/v1/donors")
+      const response = await axios.get(`${API_V1_BASE}/donors`)
       setDonors(response.data)
     } catch (error) {
       console.error("Error fetching donors:", error)
@@ -71,7 +72,7 @@ export default function Donors() {
           : (medicalNotes || "None")
       }
       
-      await axios.post("http://127.0.0.1:8000/api/v1/donors", submissionData)
+      await axios.post(`${API_V1_BASE}/donors`, submissionData)
       await fetchDonors()
       setIsSubmitting(false)
       setIsModalOpen(false)
@@ -94,7 +95,7 @@ export default function Donors() {
 
   const handleDelete = async (id: number) => {
     try {
-      await axios.delete(`http://127.0.0.1:8000/api/v1/donors/${id}`)
+      await axios.delete(`${API_V1_BASE}/donors/${id}`)
       setDonors(donors.filter(d => d.id !== id))
       showNotification("Donor deleted successfully!", "success")
     } catch (error) {

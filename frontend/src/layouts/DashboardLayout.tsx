@@ -2,6 +2,7 @@ import { Outlet, Link, useLocation } from "react-router-dom"
 import { Activity, LayoutDashboard, Users, Droplet, FileText, Settings, LogOut, Bell, AlertTriangle } from "lucide-react"
 import { useState, useEffect } from "react"
 import axios from "axios"
+import { API_V1_BASE } from "../lib/api"
 
 export default function DashboardLayout() {
   const location = useLocation()
@@ -13,7 +14,7 @@ export default function DashboardLayout() {
     // Fetch live dashboard stats to populate the alert count (low stock + pending emergency requests)
     const fetchAlerts = async () => {
       try {
-        const response = await axios.get("http://127.0.0.1:8000/api/v1/dashboard/stats")
+        const response = await axios.get(`${API_V1_BASE}/dashboard/stats`)
         const newStats = response.data
         setStats(newStats)
         // Calculate alerts: pending requests + expiring soon units
