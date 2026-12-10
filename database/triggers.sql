@@ -5,7 +5,7 @@ CREATE OR REPLACE FUNCTION update_inventory_on_fulfillment()
 RETURNS TRIGGER AS $$
 BEGIN
     UPDATE blood_inventory
-    SET status = 'USED', updated_at = CURRENT_TIMESTAMP
+    SET status = 'USED'
     WHERE id = NEW.inventory_id AND status = 'AVAILABLE';
     
     IF NOT FOUND THEN
