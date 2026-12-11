@@ -19,10 +19,17 @@ class Settings(BaseSettings):
     @property
     def SQLALCHEMY_DATABASE_URI(self) -> str:
         if self.DATABASE_URL:
-            return self.DATABASE_URL
+            # Pin the psycopg2 driver: newer SQLAlchemy defaults bare
+            # postgresql:// URLs to the psycopg (v3) dialect.
+            url = self.DATABASE_URL
+            if url.startswith("postgresql://"):
+                url = "postgresql+psycopg2://" + url[len("postgresql://"):]
+            elif url.startswith("postgres://"):
+                url = "postgresql+psycopg2://" + url[len("postgres://"):]
+            return url
         import urllib.parse
         encoded_pwd = urllib.parse.quote_plus(self.POSTGRES_PASSWORD)
-        uri = f"postgresql://{self.POSTGRES_USER}:{encoded_pwd}@{self.POSTGRES_SERVER}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
+        uri = f"postgresql+psycopg2://{self.POSTGRES_USER}:{encoded_pwd}@{self.POSTGRES_SERVER}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
         if self.POSTGRES_SSLMODE:
             uri += f"?sslmode={self.POSTGRES_SSLMODE}"
         return uri
